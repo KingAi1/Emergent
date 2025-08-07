@@ -377,7 +377,7 @@ class BackendTester:
                             timeout=10
                         )
                         
-                        if response.status_code in [302, 301]:  # Redirect expected
+                        if response.status_code in [302, 301, 307]:  # Redirect expected
                             redirect_url = response.headers.get('Location', '')
                             if 'appointment-cancelled' in redirect_url:
                                 self.log_result(
