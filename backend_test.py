@@ -171,11 +171,48 @@ class BackendTester:
                 f"Request failed: {str(e)}"
             )
         
-        # Test UPDATE (PUT /api/appointments/{id})
+        # Test UPDATE (PUT /api/appointments/{id}) - Create a fresh appointment for this test
         try:
+            # Create a new appointment specifically for PUT testing
+            fresh_appointment = {
+                "patientName": "PUT Test User",
+                "patientEmail": "put.test@example.com",
+                "patientPhone": "+39 987 654 3210",
+                "appointmentDate": (datetime.now() + timedelta(days=1)).strftime("%Y-%m-%d"),
+                "appointmentTime": "16:00",
+                "appointmentType": "PUT Test"
+            }
+            
+            create_response = requests.post(
+                f"{API_BASE}/appointments",
+                json=fresh_appointment,
+                headers={"Content-Type": "application/json"},
+                timeout=10
+            )
+            
+            if create_response.status_code != 200:
+                self.log_result(
+                    "Update Appointment (PUT)", 
+                    False, 
+                    "Failed to create test appointment for PUT test"
+                )
+                return False
+            
+            create_data = create_response.json()
+            if not create_data.get('success'):
+                self.log_result(
+                    "Update Appointment (PUT)", 
+                    False, 
+                    "Failed to create test appointment for PUT test"
+                )
+                return False
+            
+            put_appointment_id = create_data['appointment']['id']
+            self.created_appointments.append(put_appointment_id)
+            
             update_data = {"status": "confirmed"}
             response = requests.put(
-                f"{API_BASE}/appointments/{appointment_id}",
+                f"{API_BASE}/appointments/{put_appointment_id}",
                 json=update_data,
                 headers={"Content-Type": "application/json"},
                 timeout=10
