@@ -279,11 +279,11 @@ export async function PUT(request, context) {
       // Then fetch the updated document
       const updatedAppointment = await db.collection('appointments').findOne({ id: appointmentId });
       
-      if (!updatedAppointment.value) {
-        return NextResponse.json({ error: 'Appointment not found' }, { status: 404 });
+      if (!updatedAppointment) {
+        return NextResponse.json({ error: 'Appointment not found after update' }, { status: 404 });
       }
       
-      return NextResponse.json({ success: true, appointment: updatedAppointment.value });
+      return NextResponse.json({ success: true, appointment: updatedAppointment });
     }
 
     return NextResponse.json({ error: 'Endpoint not found' }, { status: 404 });
