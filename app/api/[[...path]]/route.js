@@ -269,7 +269,7 @@ export async function PUT(request, context) {
             updatedAt: new Date()
           }
         },
-        { returnDocument: 'after' }
+        { returnOriginal: false }
       );
       
       if (!updatedAppointment.value) {
