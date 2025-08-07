@@ -261,16 +261,23 @@ export async function PUT(request, context) {
       const appointmentId = pathname.split('/').pop();
       const data = await request.json();
       
-      const updatedAppointment = await db.collection('appointments').findOneAndUpdate(
+      // First update the document
+      const updateResult = await db.collection('appointments').updateOne(
         { id: appointmentId },
         { 
           $set: { 
             ...data,
             updatedAt: new Date()
           }
-        },
-        { returnOriginal: false }
+        }
       );
+      
+      if (updateResult.matchedCount === 0) {
+        return NextResponse.json({ error: 'Appointment not found' }, { status: 404 });
+      }
+      
+      // Then fetch the updated document
+      const updatedAppointment = await db.collection('appointments').findOne({ id: appointmentId });
       
       if (!updatedAppointment.value) {
         return NextResponse.json({ error: 'Appointment not found' }, { status: 404 });
